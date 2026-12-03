@@ -1,0 +1,88 @@
+name: KeyNap
+options:
+  bundleIdPrefix: com.example
+  deploymentTarget:
+    macOS: "26.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    # Overridden from Local.mk (see Makefile); com.example is a placeholder.
+    KEYNAP_BUNDLE_PREFIX: com.example
+    CODE_SIGN_STYLE: Automatic
+    CODE_SIGN_IDENTITY: "Apple Development"
+    SWIFT_VERSION: "6.0"
+    SWIFT_STRICT_CONCURRENCY: complete
+    ENABLE_HARDENED_RUNTIME: YES
+    MACOSX_DEPLOYMENT_TARGET: "26.0"
+packages:
+  KeyNapCore:
+    path: ../KeyNapCore
+targets:
+  KeyNap:
+    type: application
+    platform: macOS
+    sources:
+      - path: KeyNap
+    dependencies:
+      - package: KeyNapCore
+    info:
+      path: KeyNap/Info.plist
+      properties:
+        CFBundleDisplayName: KeyNap
+        CFBundleShortVersionString: "0.1.0"
+        CFBundleVersion: "1"
+        LSUIElement: true
+        LSMinimumSystemVersion: "26.0"
+        NSHumanReadableCopyright: "No network. No logs."
+    entitlements:
+      path: KeyNap/KeyNap.entitlements
+      properties: {}
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(KEYNAP_BUNDLE_PREFIX).KeyNap
+        ENABLE_APP_SANDBOX: NO
+  KeyNapAppTests:
+    # Unit tests for app-layer view models. Need NO permissions.
+    type: bundle.unit-test
+    platform: macOS
+    sources:
+      - path: KeyNapAppTests
+    dependencies:
+      - target: KeyNap
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(KEYNAP_BUNDLE_PREFIX).KeyNapAppTests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/KeyNap.app/Contents/MacOS/KeyNap"
+        BUNDLE_LOADER: "$(TEST_HOST)"
+  KeyNapIntegrationTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources:
+      - path: KeyNapIntegrationTests
+    dependencies:
+      - target: KeyNap
+      - package: KeyNapCore
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(KEYNAP_BUNDLE_PREFIX).KeyNapIntegrationTests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/KeyNap.app/Contents/MacOS/KeyNap"
+        BUNDLE_LOADER: "$(TEST_HOST)"
+schemes:
+  KeyNap:
+    build:
+      targets:
+        KeyNap: all
+        KeyNapAppTests: [test]
+    test:
+      targets:
+        - KeyNapAppTests
+  KeyNapIntegration:
+    build:
+      targets:
+        KeyNap: all
+        KeyNapIntegrationTests: [test]
+    test:
+      targets:
+        - KeyNapIntegrationTests

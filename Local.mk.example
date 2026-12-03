@@ -1,0 +1,5 @@
+# Copy to Local.mk (git-ignored).
+# Apple Developer Team ID. Without it, builds are ad-hoc signed ("Sign to Run Locally").
+DEVELOPMENT_TEAM := YOUR_TEAM_ID
+# Reverse-DNS prefix you own; the app id becomes <prefix>.KeyNap. Default: com.example.
+KEYNAP_BUNDLE_PREFIX := com.yourname
